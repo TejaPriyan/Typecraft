@@ -3,6 +3,10 @@ node_modules/
 *.zip
 *.log
 
+# Environment
+.env
+.env.*
+
 # Python
 __pycache__/
 *.py[cod]

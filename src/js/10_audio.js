@@ -41,12 +41,14 @@ const Snd=(()=>{
     // Music & Beat Synchronization
     async loadMusic(file){
       A.init();if(!ctx)return;
+      let nextUrl=null;
       try{
-        if(musicEl){musicEl.pause();musicEl.src=''}
-        const url=URL.createObjectURL(file);
+        nextUrl=URL.createObjectURL(file);
         musicName=file.name.replace(/\.[^/.]+$/,"");
-        musicEl=new Audio(url);musicEl.loop=true;musicEl.crossOrigin='anonymous';
-        if(!musicSource){
+        if(!musicEl){
+          musicEl=new Audio();
+          musicEl.loop=true;
+          musicEl.crossOrigin='anonymous';
           musicSource=ctx.createMediaElementSource(musicEl);
           analyser=ctx.createAnalyser();
           analyser.fftSize=128;
@@ -55,9 +57,17 @@ const Snd=(()=>{
           musicSource.connect(analyser);
           analyser.connect(master);
         }
+        musicEl.pause();
+        if(musicEl._objectUrl){try{URL.revokeObjectURL(musicEl._objectUrl)}catch{}}
+        musicEl._objectUrl=nextUrl;
+        musicEl.src=nextUrl;
         await musicEl.play();
         return musicName;
-      }catch(err){console.error('Audio load error:',err);return null}
+      }catch(err){
+        if(nextUrl&&(!musicEl||musicEl._objectUrl!==nextUrl)){try{URL.revokeObjectURL(nextUrl)}catch{}}
+        console.error('Audio load error:',err);
+        return null;
+      }
     },
     toggleMusic(){
       if(!musicEl)return false;

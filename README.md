@@ -141,7 +141,7 @@ Typecraft/
 1. Navigate to your repository settings on GitHub (**Settings** > **Pages**).
 2. Under **Build and deployment > Source**, select **Deploy from a branch**.
 3. Set the branch to `main` and folder to `/ (root)`, then click **Save**.
-4. Your kinetic typography playground will be live at `https://<username>.github.io/<repo-name>/`.
+4. Your kinetic typography playground will be live at `https://tejapriyan.github.io/Typecraft/`.
 
 ---
 

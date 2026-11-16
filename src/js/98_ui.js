@@ -6,7 +6,9 @@ const panelEl=$('#panel'),dockEl=$('#dock');
 let openTab=null;
 const TABS=[['type','TYPE'],['motion','MOTION'],['material','MATERIAL'],['physics','PHYSICS'],['effect','EFFECT'],['camera','CAMERA']];
 function closePanel(){openTab=null;panelEl.classList.remove('open');syncUI()}
-function closeModals(){$('#mExport').classList.remove('on');$('#mProj').classList.remove('on')}
+let exportPreviewUrl=null;
+function revokeExportPreviewUrl(){if(exportPreviewUrl){try{URL.revokeObjectURL(exportPreviewUrl)}catch{}exportPreviewUrl=null}}
+function closeModals(){revokeExportPreviewUrl();$('#mExport').classList.remove('on');$('#mProj').classList.remove('on')}
 function togglePanel(id){openTab=openTab===id?null:id;renderPanel();syncUI();setTimeout(layoutViewport,0)}
 
 const chips=(items,isOn,onPick,styleFn)=>{
@@ -200,7 +202,7 @@ async function loadCustomAudioFile(file){
   const name=await Snd.loadMusic(file);
   if(name){
     const btn=$('#btnMusic');
-    if(btn){btn.classList.add('on');btn.innerHTML='🎵 '+name.slice(0,10);btn.setAttribute('aria-pressed','true')}
+    if(btn){btn.classList.add('on');btn.textContent='🎵 '+name.slice(0,10);btn.setAttribute('aria-pressed','true')}
     toast('Beat track synced: '+name);
   }
 }
@@ -275,13 +277,14 @@ function openExportBody(c){
   const cl=el('button','btn','Close');cl.onclick=closeModals;row.append(go,cl);c.append(row);
 }
 function showExportResult(blob,name,o){
+  revokeExportPreviewUrl();
   const m=$('#mExport'),c=$('#cExport');m.classList.add('on');c.innerHTML='';c.append(el('h2','','Ready'));
-  const url=URL.createObjectURL(blob);
+  const url=URL.createObjectURL(blob);exportPreviewUrl=url;
   if(blob.type.startsWith('video')){const v=document.createElement('video');v.src=url;v.controls=true;v.loop=true;v.muted=true;v.playsInline=true;v.autoplay=true;c.append(v)}
   else{const i=document.createElement('img');i.src=url;i.alt='Export preview';c.append(i)}
   c.append(el('p','note',name+' · '+(blob.size/1048576).toFixed(2)+' MB'));
   const row=el('div','row'),sv=el('button','btn acc','Save file'),cl=el('button','btn','Close');
-  sv.onclick=()=>saveFile(blob,name);cl.onclick=()=>{closeModals();URL.revokeObjectURL(url)};row.append(sv,cl);c.append(row);
+  sv.onclick=()=>saveFile(blob,name);cl.onclick=closeModals;row.append(sv,cl);c.append(row);
 }
 let pill=null;
 function expProgress(f,label){
@@ -299,7 +302,12 @@ async function openProjects(){
   for(const p of items){
     const r=el('div','pitem');
     if(p.thumb){const i=document.createElement('img');i.src=p.thumb;i.alt='';i.style.cssText='width:54px;height:36px;object-fit:cover;border-radius:6px;margin:0';r.append(i)}
-    r.append(el('span','',p.name+' <small>'+new Date(p.updated).toLocaleDateString()+(p.take?' · take':'')+'</small>'));
+    const titleSpan=document.createElement('span');
+    titleSpan.append(document.createTextNode((p.name||'Untitled')+' '));
+    const metaSmall=document.createElement('small');
+    metaSmall.textContent=new Date(p.updated).toLocaleDateString()+(p.take?' · take':'');
+    titleSpan.append(metaSmall);
+    r.append(titleSpan);
     const lo=el('button','btn','Load'),de=el('button','btn','Delete');
     lo.onclick=async()=>{closeModals();await loadProject(p.id)};de.onclick=async()=>{await IDB.del(p.id);openProjects()};r.append(lo,de);list.append(r);
   }

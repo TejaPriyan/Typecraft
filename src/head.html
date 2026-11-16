@@ -346,5 +346,5 @@ body.exporting #ui,body.exporting #landing,body.exporting #landTop,body.exportin
 <div class="modal" id="mProj" role="dialog" aria-modal="true" aria-label="Projects"><div class="card" id="cProj"></div></div>
 <div id="fatal"><div><p style="font:700 16px var(--f-disp);letter-spacing:.14em;color:#eee">TYPECRAFT needs WebGL</p><p id="fatalMsg"></p></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="var m=document.getElementById('fatalMsg'),f=document.getElementById('fatal');if(m)m.textContent='Could not load 3D engine (Three.js CDN). Check your network connection and reload.';if(f)f.classList.add('on');"></script>
 <script>

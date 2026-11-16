@@ -2,15 +2,7 @@
 const Exp={busy:false,cancel:false,t0:0,dur:10,sigTail:false};
 const EXO={fmt:'video',aspect:'9:16',dur:10,src:'auto',res:720};
 const ASP={'9:16':[9,16],'16:9':[16,9],'1:1':[1,1]};
-let DL=null;
-try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
-let DLtried=false;
 async function saveFile(blob,name){
-  if(!DL&&!DLtried){DLtried=true;try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){DL=null}}
-  if(DL){
-    try{await DL.save({filename:name,data:blob});toast('Saved '+name);return true}
-    catch(e){toast(e&&e.code==='declined'?'Save cancelled':'Could not save: '+((e&&e.message)||'error'));return false}
-  }
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true;
 }
