@@ -1,0 +1,14 @@
+# Typecraft
+
+> Interactive 3D kinetic typography and physics laboratory by Teja Priyan ("Shape words. Break rules.") built with Three.js and WebGL.
+
+## Live URLs
+- [Typecraft 3D Lab](https://typecraft1.vercel.app/)
+- [Source Code (GitHub)](https://github.com/TejaPriyan/Typecraft)
+
+## Highlights
+- Type custom phrases and sculpt letters in real-time 3D physical space
+- Interactive physics forces, camera controls, shaders, and creative typography presets
+
+## Author
+- Teja Priyan — [GitHub](https://github.com/TejaPriyan)
